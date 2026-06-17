@@ -1,0 +1,146 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0a0a0a;
+  --color-bg-secondary: #020617;
+  --color-bg-card: rgba(15, 23, 42, 0.6);
+  --color-accent-cyan: #22d3ee;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-blue: #3b82f6;
+  --color-accent-soft: #94a3b8;
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-glass-bg: rgba(255, 255, 255, 0.025);
+  --color-glass-hover: rgba(255, 255, 255, 0.06);
+  --font-sans: "Inter", "SF Pro Display", -apple-system, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+body {
+  background: #020617;
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* 纯黑基底 + 微星光粒子 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: #020617;
+  background-image:
+    radial-gradient(circle 1px at 10% 20%, rgba(255, 255, 255, 0.03) 0%, transparent 100%),
+    radial-gradient(circle 1px at 85% 40%, rgba(255, 255, 255, 0.02) 0%, transparent 100%),
+    radial-gradient(circle 1px at 50% 70%, rgba(255, 255, 255, 0.025) 0%, transparent 100%),
+    radial-gradient(circle 1px at 30% 90%, rgba(255, 255, 255, 0.015) 0%, transparent 100%),
+    radial-gradient(circle 1px at 70% 15%, rgba(255, 255, 255, 0.02) 0%, transparent 100%),
+    radial-gradient(circle 1px at 20% 55%, rgba(255, 255, 255, 0.01) 0%, transparent 100%);
+}
+
+/* 超现实流体渐变 — 深空蓝 / 紫水晶 / 发光青 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    /* 左上角深空蓝星云 */
+    radial-gradient(ellipse 90% 70% at 15% 20%, rgba(30, 58, 138, 0.7) 0%, transparent 50%),
+    /* 右上紫水晶光晕 */
+    radial-gradient(ellipse 50% 60% at 70% 10%, rgba(139, 92, 246, 0.6) 0%, transparent 50%),
+    /* 右下深蓝漩涡 */
+    radial-gradient(ellipse 60% 60% at 85% 75%, rgba(23, 37, 84, 0.75) 0%, transparent 50%),
+    /* 中央发光青 — 全息核心 */
+    radial-gradient(ellipse 40% 35% at 50% 55%, rgba(34, 211, 238, 0.35) 0%, transparent 55%),
+    /* 左下紫水晶补光 */
+    radial-gradient(ellipse 45% 50% at 10% 85%, rgba(139, 92, 246, 0.4) 0%, transparent 50%),
+    /* 右中蓝色高光 */
+    radial-gradient(ellipse 35% 40% at 80% 45%, rgba(59, 130, 246, 0.45) 0%, transparent 55%),
+    /* 顶部柔光条 */
+    radial-gradient(ellipse 80% 15% at 50% 3%, rgba(34, 211, 238, 0.25) 0%, transparent 70%);
+  filter: blur(10px) saturate(1.4);
+  animation: fluidDrift 25s ease-in-out infinite alternate;
+}
+
+@keyframes fluidDrift {
+  0% {
+    opacity: 0.85;
+    transform: scale(1) translate(0, 0) rotate(0deg);
+    filter: blur(10px) saturate(1.4);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.08) translate(2%, -1%) rotate(1.5deg);
+    filter: blur(12px) saturate(1.6);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(0.94) translate(-1%, 2%) rotate(-1deg);
+    filter: blur(7px) saturate(1.2);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.04) translate(1%, -2%) rotate(0.5deg);
+    filter: blur(14px) saturate(1.7);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(0.97) translate(-2%, 1%) rotate(-1.5deg);
+    filter: blur(10px) saturate(1.5);
+  }
+}
+
+.glass {
+  background: var(--color-glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--color-glass-border);
+}
+
+.glass-hover:hover {
+  background: var(--color-glass-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #22d3ee, #8b5cf6, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glow-cyan {
+  box-shadow: 0 0 40px rgba(34, 211, 238, 0.15), 0 0 80px rgba(34, 211, 238, 0.05);
+}
+
+.glow-purple {
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.15), 0 0 80px rgba(139, 92, 246, 0.05);
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-anim {
+  animation: float 6s ease-in-out infinite;
+}
