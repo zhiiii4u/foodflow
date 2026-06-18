@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // 认证状态管理 - Zustand Store
 // ============================================================
 import { create } from "zustand";
@@ -15,6 +15,7 @@ interface AuthState {
   logout: () => void;
   switchRole: (role: UserRole) => void;
   setShowAuthModal: (show: boolean) => void;
+  resetForm: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -40,6 +41,7 @@ export const useAuthStore = create<AuthState>()(
         }
       },
       setShowAuthModal: (show) => set({ showAuthModal: show }),
+      resetForm: () => set((s) => ({ resetKey: s.resetKey + 1 })),
     }),
     { name: "food-auth-storage", partialize: (state) => ({ user: state.user, token: state.token, isAuthenticated: state.isAuthenticated }) }
   )

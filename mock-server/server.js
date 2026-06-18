@@ -204,6 +204,14 @@ app.put("/api/stores/:id", authMiddleware, merchantOnly, (req, res) => {
   res.json({ code: 200, message: "更新成功", data: stores[idx] });
 });
 
+// DELETE /api/stores/:id (商家)
+app.delete("/api/stores/:id", authMiddleware, merchantOnly, (req, res) => {
+  const idx = stores.findIndex((s) => s.id === parseInt(req.params.id));
+  if (idx === -1) return res.json({ code: 404, message: "门店不存在", data: null });
+  stores.splice(idx, 1);
+  res.json({ code: 200, message: "删除成功", data: null });
+});
+
 // ============================================================
 // 菜品 API
 // ============================================================

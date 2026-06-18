@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // FoodCard - 菜品卡片
 // ============================================================
 import { motion } from "framer-motion";
@@ -58,7 +58,7 @@ export function FoodCard({ dish, storeId, storeName, className }: FoodCardProps)
           <div className="flex items-center gap-1.5">
             <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
             <span className="text-xs text-slate-400">{dish.rating}</span>
-            <span className="text-[10px] text-slate-600">· 月售{dish.sales}</span>
+            
           </div>
           <motion.button
             whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}

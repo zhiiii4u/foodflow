@@ -1,11 +1,11 @@
-﻿// ============================================================
+// ============================================================
 // 门店管理页 (商家端)
 // ============================================================
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Plus, Edit2, Power, PowerOff, MapPin, Phone, Star } from "lucide-react";
+import { Plus, Edit2, Trash2, Power, PowerOff, MapPin, Phone, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getStoresApi } from "@/lib/api";
+import { getStoresApi, createStoreApi, updateStoreApi, deleteStoreApi } from "@/lib/api";
 import type { Store } from "@/types";
 import { GlassCard } from "@/components/ui/aceternity/GlassCard";
 import { AnimatedModal } from "@/components/ui/aceternity/AnimatedModal";
@@ -16,11 +16,66 @@ export default function StoreManagePage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Store | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => { getStoresApi({ pageSize: 50 }).then((r) => { setStores(r.data?.list || []); setLoading(false); }); }, []);
 
-  function toggleStatus(id: string) {
-    setStores((prev) => prev.map((s) => (s.id === id ? { ...s, status: s.status === "open" ? "closed" : "open" as const } : s)));
+  async function toggleStatus(store: Store) {
+    const newStatus = store.status === "open" ? "closed" : "open";
+    const res = await updateStoreApi(store.id, { status: newStatus } as any);
+    if (res.code === 200) {
+      setStores((prev) => prev.map((s) => (s.id === store.id ? { ...s, status: newStatus } : s)));
+    }
+  }
+
+  async function deleteStore(id: string) {
+    if (!confirm("确定删除该门店？相关菜品也将无法访问。")) return;
+    const res = await deleteStoreApi(id);
+    if (res.code === 200) {
+      setStores((prev) => prev.filter((s) => s.id !== id));
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const form = formRef.current!;
+    const data = new FormData(form);
+    const body: any = {
+      name: data.get("name") as string,
+      address: data.get("address") as string,
+      phone: data.get("phone") as string,
+      minOrder: Number(data.get("minOrder")),
+      description: data.get("description") as string,
+      status: "open",
+      deliveryFee: 5,
+      deliveryTime: "30分钟",
+      coverImage: editing?.coverImage || "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80",
+    };
+
+    try {
+      if (editing) {
+        const res = await updateStoreApi(editing.id, body);
+        if (res.code === 200) {
+          setStores((prev) => prev.map((s) => (s.id === editing.id ? { ...s, ...body } : s)));
+          setModalOpen(false);
+        } else setError(res.message || "更新失败");
+      } else {
+        const res = await createStoreApi(body);
+        if (res.code === 200 && res.data) {
+          setStores((prev) => [...prev, res.data!]);
+          setModalOpen(false);
+        } else setError(res.message || "创建失败");
+      }
+    } catch {
+      setError("网络错误");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -30,7 +85,7 @@ export default function StoreManagePage() {
           <h1 className="text-2xl font-bold text-white">门店管理</h1>
           <p className="text-sm text-slate-400 mt-1">管理你的所有门店信息</p>
         </div>
-        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => { setEditing(null); setModalOpen(true); }}
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => { setEditing(null); setError(""); setModalOpen(true); }}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#8b5cf6] text-white text-sm font-semibold shadow-lg shadow-[#8b5cf6]/20">
           <Plus className="w-4 h-4" />添加门店
         </motion.button>
@@ -57,12 +112,15 @@ export default function StoreManagePage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button onClick={() => toggleStatus(store.id)}
+                <button onClick={() => toggleStatus(store)}
                   className={cn("p-2 rounded-lg transition-colors", store.status === "open" ? "text-emerald-400 hover:bg-emerald-400/10" : "text-slate-500 hover:bg-white/[0.06]")}>
                   {store.status === "open" ? <Power className="w-4 h-4" /> : <PowerOff className="w-4 h-4" />}
                 </button>
-                <button onClick={() => { setEditing(store); setModalOpen(true); }} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors">
+                <button onClick={() => { setEditing(store); setError(""); setModalOpen(true); }} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors">
                   <Edit2 className="w-4 h-4" />
+                </button>
+                <button onClick={() => deleteStore(store.id)} className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-colors">
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </GlassCard>
@@ -72,32 +130,35 @@ export default function StoreManagePage() {
 
       {/* Store Form Modal */}
       <AnimatedModal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? "编辑门店" : "添加门店"} size="lg">
-        <form className="space-y-4">
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+          {error && <div className="p-3 rounded-xl bg-red-400/10 border border-red-400/20 text-red-400 text-sm text-center">{error}</div>}
           <div>
             <label className="text-xs font-medium text-slate-400 block mb-1.5">门店名称</label>
-            <input className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.name || ""} placeholder="输入门店名称" />
+            <input name="name" required className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.name || ""} placeholder="输入门店名称" />
           </div>
           <div>
             <label className="text-xs font-medium text-slate-400 block mb-1.5">门店地址</label>
-            <input className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.address || ""} placeholder="输入门店地址" />
+            <input name="address" required className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.address || ""} placeholder="输入门店地址" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-medium text-slate-400 block mb-1.5">联系电话</label>
-              <input className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.phone || ""} placeholder="联系电话" />
+              <input name="phone" required className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.phone || ""} placeholder="联系电话" />
             </div>
             <div>
               <label className="text-xs font-medium text-slate-400 block mb-1.5">起送价 (¥)</label>
-              <input type="number" className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.minOrder || 20} />
+              <input name="minOrder" type="number" required className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all" defaultValue={editing?.minOrder || 20} />
             </div>
           </div>
           <div>
             <label className="text-xs font-medium text-slate-400 block mb-1.5">门店描述</label>
-            <textarea className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all resize-none h-20" defaultValue={editing?.description || ""} placeholder="输入门店描述" />
+            <textarea name="description" className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] text-sm text-white outline-none focus:border-[#22d3ee]/40 transition-all resize-none h-20" defaultValue={editing?.description || ""} placeholder="输入门店描述" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-xl border border-white/[0.08] text-sm text-slate-400 hover:text-white transition-colors">取消</button>
-            <button type="submit" className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#8b5cf6] text-white text-sm font-semibold">保存</button>
+            <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#22d3ee] to-[#8b5cf6] text-white text-sm font-semibold disabled:opacity-50">
+              {saving ? "保存中..." : "保存"}
+            </button>
           </div>
         </form>
       </AnimatedModal>

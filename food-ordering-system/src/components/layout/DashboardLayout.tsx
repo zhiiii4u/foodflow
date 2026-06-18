@@ -1,15 +1,17 @@
-﻿// ============================================================
+// ============================================================
 // DashboardLayout - 全局布局组件
 // ============================================================
 import { Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Navbar } from "./Navbar";
 import { Sidebar } from "./Sidebar";
+import { useAuthStore } from "@/stores/authStore";
 import { AuthModal } from "@/components/modals/AuthModal";
 import { CartDrawer } from "@/components/cards/CartDrawer";
 
 export function DashboardLayout() {
   const location = useLocation();
+  const resetKey = useAuthStore((s) => s.resetKey);
   const isMerchant = location.pathname.startsWith("/merchant");
 
   return (
@@ -28,7 +30,7 @@ export function DashboardLayout() {
           </div>
         </main>
       </div>
-      <AuthModal />
+      <AuthModal key={resetKey} />
       <CartDrawer />
     </div>
   );

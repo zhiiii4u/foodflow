@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // API 请求层 — 对接 Spring Boot 后端 (http://localhost:8081)
 // Vite proxy: /api → http://localhost:8081/api
 // ============================================================
@@ -91,6 +91,11 @@ export async function createStoreApi(data: Partial<Store>): Promise<ApiResponse<
 /** PUT /api/stores/:id (商家端) */
 export async function updateStoreApi(id: string, data: Partial<Store>): Promise<ApiResponse<Store>> {
   return http.put(`/stores/${id}`, data);
+}
+
+/** DELETE /api/stores/:id (商家端) */
+export async function deleteStoreApi(id: string): Promise<ApiResponse<null>> {
+  return http.delete(`/stores/${id}`);
 }
 
 // ============ 菜品 API ============

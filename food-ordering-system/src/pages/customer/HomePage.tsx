@@ -46,7 +46,7 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06] mb-6">
               <Sparkles className="w-3.5 h-3.5 text-[#22d3ee]" />
-              <span className="text-xs text-slate-400">AI 智能推荐 · 找到你的味蕾</span>
+              
             </div>
             <h1 className="text-4xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
               发现城市<span className="text-gradient">美味</span><br />一键直达餐桌

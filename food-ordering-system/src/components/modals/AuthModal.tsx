@@ -147,7 +147,7 @@ export function AuthModal() {
       {/* 模拟账号提示 */}
       <div className="mt-4 p-3 rounded-xl bg-white/[0.02] border border-white/[0.04] text-center">
         <p className="text-[11px] text-slate-500">
-          模拟账号: <span className="text-[#22d3ee]">customer</span> / <span className="text-[#8b5cf6]">merchant</span> · 密码: 123456
+          模拟账号: <span className="text-[#22d3ee]">customer</span> / <span className="text-[#8b5cf6]">merchant</span>
         </p>
       </div>
     </AnimatedModal>

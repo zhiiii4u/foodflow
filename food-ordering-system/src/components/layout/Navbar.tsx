@@ -15,7 +15,7 @@ import { getOrdersApi } from "@/lib/api";
 
 export function Navbar() {
   const navigate = useNavigate();
-  const { user, isAuthenticated, logout, setShowAuthModal, switchRole } = useAuthStore();
+  const { user, isAuthenticated, logout, setShowAuthModal, switchRole, resetForm } = useAuthStore();
   const { getTotalCount, toggleCart, clearCart } = useCartStore();
   const { sidebarMobileOpen, setSidebarMobileOpen } = useUIStore();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -191,7 +191,7 @@ export function Navbar() {
                     </button>
                     <div className="border-t border-white/[0.06] mt-1 pt-1">
                       <button
-                        onClick={() => { logout(); clearCart(); setNotifOrders([]); setHasNewNotif(false); setUserMenuOpen(false); navigate("/"); }}
+                        onClick={() => { logout(); resetForm(); clearCart(); setNotifOrders([]); setHasNewNotif(false); setUserMenuOpen(false); navigate("/"); }}
                         className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-400/10 transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
